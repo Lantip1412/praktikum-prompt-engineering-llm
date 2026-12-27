@@ -1,0 +1,138 @@
+{
+  "metadata": {
+    "execution_mode": "Isolated single-turn LLM subagent calls (same underlying model across V1-V4)",
+    "model_label": "Gemini (Antigravity isolated runner, consistent across all 20 runs)",
+    "temperature_note": "V1-V3 dijalankan dengan parameter default; V4 menyertakan aturan verifikasi langkah internal dan fallback eksplisit serta target konfigurasi temperature=0.0 (terimplementasi langsung pada src/run_api_ollama.py untuk eksekusi ulang via Ollama/API).",
+    "compiled_at_utc": "2026-12-27T15:46:03.109658+00:00"
+  },
+  "runs": {
+    "V1": [
+      {
+        "sample_id": "S1",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v1/S1.txt",
+        "raw_output": "Berikut adalah hasil konversi log server tersebut ke dalam format **JSON**, disertai penjelasan langkah demi langkah proses pemetaannya:\n\n### Hasil JSON\n\n```json\n{\n  \"timestamp\": \"2026-10-14T08:12:45.321Z\",\n  \"level\": \"ERROR\",\n  \"service\": \"payment-service\",\n  \"code\": \"ERR_GATEWAY_TIMEOUT\",\n  \"msg\": \"Upstream payment processor did not respond within 5000ms\",\n  \"tx_id\": \"tx_dummy_001\",\n  \"attempt\": \"1/3\"\n}\n```\n\n---\n\n### Penjelasan Runtut Langkah demi Langkah\n\n1. **Identifikasi Struktur Log Mentah**\n   Baris log terdiri dari dua bagian utama:\n   - **Bagian posisional (di awal baris):** `2026-10-14T08:12:45.321Z ERROR [payment-service]`\n   - **Bagian pasangan *key-value*:** `code=ERR_GATEWAY_TIMEOUT msg=\"Upstream payment processor did not respond within 5000ms\" tx_id=tx_dummy_001 attempt=1/3`\n\n2. **Ekstraksi Bagian Posisional**\n   - `2026-10-14T08:12:45.321Z` → dipetakan ke kunci `\"timestamp\"` (format ISO-8601 UTC).\n   - `ERROR` → dipetakan ke kunci `\"level\"` (tingkat keparahan/severity log).\n   - `[payment-service]` → tanda kurung siku dihapus dan nilainya dipetakan ke kunci `\"service\"` (nama layanan sumber log).\n\n3. **Ekstraksi Bagian Pasangan *Key-Value***\n   - `code=ERR_GATEWAY_TIMEOUT` → dipetakan ke `\"code\": \"ERR_GATEWAY_TIMEOUT\"`.\n   - `msg=\"Upstream payment processor did not respond within 5000ms\"` → nilai di dalam tanda kutip diambil dan dipetakan ke `\"msg\"` (dapat juga dinamai `\"message\"` bila skema log Anda menggunakannya).\n   - `tx_id=tx_dummy_001` → dipetakan ke `\"tx_id\": \"tx_dummy_001\"`.\n   - `attempt=1/3` → dipetakan ke `\"attempt\": \"1/3\"`.\n\n4. **Penyusunan & Validasi Format JSON**\n   Seluruh pasangan kunci dan nilai disusun ke dalam satu objek JSON (`{ ... }`) menggunakan tanda kutip ganda (`\"`) sesuai standar JSON (RFC 8259) tanpa koma berlebih di akhir.\n\n5. **Catatan Opsional (Struktur Numerik untuk `attempt`)**\n   Jika sistem analisis/agregasi log (seperti ELK/OpenSearch atau Datadog) memerlukan nilai numerik untuk perhitungan *retry*, field `\"attempt\"` dapat dipecah menjadi objek terstruktur:\n   ```json\n   \"attempt\": {\n     \"current\": 1,\n     \"max\": 3\n   }\n   ```"
+      },
+      {
+        "sample_id": "S2",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v1/S2.txt",
+        "raw_output": "Berikut adalah hasil konversi log server tersebut ke dalam format **JSON**, diikuti dengan penjelasan pemetaan setiap bagiannya secara runtut langkah demi langkah.\n\n### Hasil Konversi JSON\n\n```json\n{\n  \"timestamp\": \"2026-10-14T09:05:11+07:00\",\n  \"level\": \"WARN\",\n  \"service\": \"auth-api\",\n  \"error_code\": \"E_AUTH_4012\",\n  \"client_id\": \"app_demo_web\",\n  \"message\": \"Token signature verification failed for client_id=app_demo_web; request rejected permanently\",\n  \"reason\": \"Token signature verification failed\",\n  \"action\": \"request rejected permanently\"\n}\n```\n\n---\n\n### Penjelasan Pemetaan Langkah demi Langkah\n\nLog asli:\n`2026-10-14 09:05:11+07:00 WARN auth-api: [E_AUTH_4012] Token signature verification failed for client_id=app_demo_web; request rejected permanently`\n\n1. **Identifikasi Waktu (`timestamp`)**\n   - Bagian log: `2026-10-14 09:05:11+07:00`\n   - Dipetakan ke field `\"timestamp\": \"2026-10-14T09:05:11+07:00\"` menggunakan standar format **ISO 8601** (pemisah tanggal dan waktu menggunakan `T`) dengan tetap mempertahankan zona waktu `+07:00`.\n\n2. **Identifikasi Tingkat Keparahan Log (`level`)**\n   - Bagian log: `WARN`\n   - Dipetakan ke field `\"level\": \"WARN\"` yang menunjukkan log bertipe peringatan (*warning*).\n\n3. **Identifikasi Layanan Sumber (`service`)**\n   - Bagian log: `auth-api:`\n   - Tanda titik dua (`:`) di akhir bertindak sebagai pemisah, sehingga nama layanan dipetakan ke field `\"service\": \"auth-api\"`.\n\n4. **Identifikasi Kode Kesalahan (`error_code`)**\n   - Bagian log: `[E_AUTH_4012]`\n   - Tanda kurung siku (`[` dan `]`) dihilangkan agar bersih saat diindeks, lalu dipetakan ke field `\"error_code\": \"E_AUTH_4012\"`.\n\n5. **Ekstraksi Identitas Klien (`client_id`)**\n   - Bagian log: `client_id=app_demo_web`\n   - Pasangan kunci-nilai (*key-value*) ini diekstrak menjadi field tersendiri `\"client_id\": \"app_demo_web\"` agar mudah difilter atau dicari pada sistem pencatatan (*log management*).\n\n6. **Pemetaan Pesan Lengkap (`message`) serta Rincian Penyebab & Tindakan (`reason`, `action`)**\n   - Seluruh isi pesan disimpan utuh pada field `\"message\"` agar konteks asli tidak hilang.\n   - Pesan yang dipisahkan tanda titik koma (`;`) juga dipecah menjadi dua field terstruktur:\n     - `\"reason\": \"Token signature verification failed\"` (penyebab kegagalan).\n     - `\"action\": \"request rejected permanently\"` (tindakan sistem terhadap permintaan tersebut)."
+      },
+      {
+        "sample_id": "S3",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v1/S3.txt",
+        "raw_output": "Berikut adalah hasil konversi log server tersebut ke dalam format JSON yang valid, disertai penjelasan langkah demi langkah proses pemetaannya:\n\n### Hasil Konversi JSON\n\n```json\n{\n  \"timestamp\": \"2026-10-14T10:22:03Z\",\n  \"level\": \"FATAL\",\n  \"service\": \"inventory-db-worker\",\n  \"error\": \"DB_CONN_POOL_EXHAUSTED\",\n  \"detail\": \"All 50 database connections busy; backoff and retry advised\"\n}\n```\n\n---\n\n### Penjelasan Runtut Langkah demi Langkah\n\n1. **Identifikasi Elemen Pertama — Waktu Kejadian (`timestamp`)**\n   - Bagian asli pada log: `[2026-10-14T10:22:03Z]`\n   - Tanda kurung siku (`[` dan `]`) dihapus, lalu nilainya disimpan sebagai string pada kunci `\"timestamp\"`. Format ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`) tetap dipertahankan agar mudah diolah oleh sistem *logging* maupun *parser* waktu.\n\n2. **Identifikasi Elemen Kedua — Tingkat Keparahan (`level`)**\n   - Bagian asli pada log: `[FATAL]`\n   - Tanda kurung siku dihapus, lalu nilai `FATAL` dipetakan ke kunci `\"level\"` untuk menunjukkan tingkat keparahan (*severity*) kejadian.\n\n3. **Identifikasi Elemen Ketiga — Nama Layanan (`service`)**\n   - Bagian asli pada log: `service=inventory-db-worker`\n   - Karena sudah berbentuk pasangan *key=value*, nama kunci `service` langsung dijadikan kunci `\"service\"` dan nilainya dijadikan string `\"inventory-db-worker\"`.\n\n4. **Identifikasi Elemen Keempat — Kode Kesalahan (`error`)**\n   - Bagian asli pada log: `error=DB_CONN_POOL_EXHAUSTED`\n   - Pasangan *key=value* ini dipetakan langsung menjadi `\"error\": \"DB_CONN_POOL_EXHAUSTED\"`.\n\n5. **Identifikasi Elemen Kelima — Keterangan Rinci (`detail`)**\n   - Bagian asli pada log: `detail=\"All 50 database connections busy; backoff and retry advised\"`\n   - Kunci `detail` dipetakan menjadi `\"detail\"`, sedangkan teks di dalam tanda kutip tetap dipertahankan utuh sebagai nilai string JSON.\n\n6. **Validasi Struktur JSON**\n   - Seluruh pasangan kunci-nilai dibungkus dalam kurung kurawal `{ ... }`.\n   - Semua nama kunci dan nilai string menggunakan tanda kutip ganda (`\"`).\n   - Setiap pasangan dipisahkan dengan tanda koma (`,`), tanpa tanda koma berlebih (*trailing comma*) di elemen terakhir agar sesuai standar RFC 8259."
+      },
+      {
+        "sample_id": "S4",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v1/S4.txt",
+        "raw_output": "Berikut adalah hasil konversi log server tersebut ke dalam format **JSON**, disertai penjelasan langkah demi langkah mengenai pemetaan setiap bagiannya.\n\n### 1. Hasil Konversi JSON\n\n```json\n{\n  \"timestamp\": \"Oct 14 11:40:09\",\n  \"host\": \"worker-node-02\",\n  \"service\": \"notification-mailer\",\n  \"level\": \"INFO\",\n  \"event\": \"queue_flush\",\n  \"status\": \"completed\",\n  \"failures\": 0,\n  \"error\": null,\n  \"message\": \"Queue flush completed with 0 failures (no error reported)\"\n}\n```\n\n---\n\n### 2. Penjelasan Langkah demi Langkah Pemetaan Log\n\nLog sumber menggunakan format standar *syslog*:\n`Oct 14 11:40:09 worker-node-02 notification-mailer: Queue flush completed with 0 failures (no error reported)`\n\nBerikut rincian pemecahan dan pemetaannya secara berurutan:\n\n1. **Identifikasi Waktu (`timestamp`)**\n   - Bagian `Oct 14 11:40:09` merupakan penanda waktu (*timestamp*) dalam format syslog (bulan, tanggal, dan jam:menit:detik).\n   - Nilainya dipertahankan apa adanya sebagai string `\"Oct 14 11:40:09\"` tanpa menambahkan tahun agar tidak mengasumsikan data yang tidak tercantum pada log asli.\n\n2. **Identifikasi Nama Host/Server (`host`)**\n   - Bagian `worker-node-02` adalah nama host atau node server yang menghasilkan log.\n   - Dipetakan ke field `\"host\": \"worker-node-02\"`.\n\n3. **Identifikasi Layanan/Proses (`service`)**\n   - Bagian `notification-mailer:` (sebelum tanda titik dua) menunjukkan nama layanan atau proses sumber log.\n   - Dipetakan ke field `\"service\": \"notification-mailer\"`.\n\n4. **Identifikasi Pesan Utuh (`message`)**\n   - Seluruh teks setelah tanda titik dua, yaitu `Queue flush completed with 0 failures (no error reported)`, disimpan utuh pada field `\"message\"` agar konteks asli log tetap terjaga.\n\n5. **Ekstraksi Informasi Terstruktur dari Pesan**\n   - **Level Log (`level`)**: Meskipun teks mengandung kata *\"failures\"* dan *\"error\"*, maknanya menyatakan `0 failures` dan `no error reported` (proses berhasil tanpa kesalahan), sehingga level log diklasifikasikan sebagai `\"INFO\"`.\n   - **Jenis Aktivitas (`event`)**: Frasa `Queue flush` diekstrak menjadi `\"queue_flush\"`.\n   - **Status Proses (`status`)**: Kata `completed` dipetakan menjadi `\"completed\"`.\n   - **Jumlah Kegagalan (`failures`)**: Frasa `0 failures` dikonversi menjadi tipe data angka (*integer*) `0` agar mudah diagregasi atau difilter.\n   - **Informasi Error (`error`)**: Keterangan `(no error reported)` direpresentasikan sebagai `null` untuk menandakan tidak ada error yang terjadi."
+      },
+      {
+        "sample_id": "S5",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v1/S5.txt",
+        "raw_output": "Berikut adalah hasil konversi log server tersebut ke dalam format **JSON** yang valid dan terstruktur, diikuti dengan penjelasan pemetaan setiap bagian secara runtut langkah demi langkah.\n\n### Hasil JSON\n\n```json\n{\n  \"timestamp\": null,\n  \"level\": null,\n  \"level_raw\": \"WARN? maybe critical\",\n  \"possible_levels\": [\n    \"WARN\",\n    \"CRITICAL\"\n  ],\n  \"host\": null,\n  \"host_raw\": \"unknown-host\",\n  \"service\": null,\n  \"message\": \"failed parsing payload near byte 42\",\n  \"error\": {\n    \"raw_err\": \"unexpected EOF while reading stream\",\n    \"byte_offset\": 42\n  },\n  \"raw_log\": \"--- WARN? maybe critical --- [unknown-host] :: failed parsing payload near byte 42; service not specified; raw_err=\\\"unexpected EOF while reading stream\\\" (no timestamp)\"\n}\n```\n\n---\n\n### Penjelasan Pemetaan Langkah demi Langkah\n\n1. **Identifikasi Stempel Waktu (`timestamp`)**\n   - Potongan log: `(no timestamp)`\n   - Pemetaan: Diubah menjadi `\"timestamp\": null` karena log secara eksplisit menyatakan tidak ada stempel waktu. Menggunakan `null` lebih aman daripada mengarang waktu atau mengisi string kosong agar kompatibel dengan sistem *log ingestion* (seperti ELK/OpenSearch atau Loki).\n\n2. **Identifikasi Tingkat Keparahan (`level`, `level_raw`, `possible_levels`)**\n   - Potongan log: `--- WARN? maybe critical ---`\n   - Pemetaan: Karena tingkat keparahan bersifat ambigu (antara `WARN` atau `CRITICAL`), nilai pasti `\"level\"` diisi `null` agar tidak menimbulkan klasifikasi keliru. Teks aslinya tetap dipertahankan pada `\"level_raw\": \"WARN? maybe critical\"` dan kandidat tingkat keparahannya dipetakan ke array `\"possible_levels\": [\"WARN\", \"CRITICAL\"]`.\n\n3. **Identifikasi Host (`host`, `host_raw`)**\n   - Potongan log: `[unknown-host]`\n   - Pemetaan: Nilai `\"host\"` diisi `null` karena identitas host tidak diketahui, sementara nilai literal aslinya disimpan di `\"host_raw\": \"unknown-host\"` sebagai jejak audit.\n\n4. **Identifikasi Layanan (`service`)**\n   - Potongan log: `service not specified`\n   - Pemetaan: Diubah menjadi `\"service\": null` karena nama layanan tidak dicantumkan dalam log.\n\n5. **Identifikasi Pesan Utama (`message`)**\n   - Potongan log: `failed parsing payload near byte 42`\n   - Pemetaan: Disimpan pada `\"message\"` sebagai ringkasan kejadian utama.\n\n6. **Ekstraksi Detail Error (`error`)**\n   - Potongan log: `raw_err=\"unexpected EOF while reading stream\"` dan `near byte 42`\n   - Pemetaan: Dikelompokkan dalam objek `\"error\"` yang berisi:\n     - `\"raw_err\"`: `\"unexpected EOF while reading stream\"` (pesan galat mentah).\n     - `\"byte_offset\"`: `42` (bertipe numerik/integer agar mudah dianalisis atau difilter).\n\n7. **Penyimpanan Log Asli (`raw_log`)**\n   - Seluruh baris log mentah disimpan kembali pada field `\"raw_log\"` (dengan *escaping* `\\\"` pada tanda kutip ganda di dalamnya) agar tidak ada konteks asli yang hilang saat proses *parsing* atau investigasi lanjutan."
+      }
+    ],
+    "V2": [
+      {
+        "sample_id": "S1",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v2/S1.txt",
+        "raw_output": "{\"timestamp\": \"2026-10-14T08:12:45.321Z\", \"level\": \"ERROR\", \"service\": \"payment-service\", \"error_code\": \"ERR_GATEWAY_TIMEOUT\", \"retryable\": true}"
+      },
+      {
+        "sample_id": "S2",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v2/S2.txt",
+        "raw_output": "{\"timestamp\": \"2026-10-14 09:05:11+07:00\", \"level\": \"WARN\", \"service\": \"auth-api\", \"error_code\": \"E_AUTH_4012\", \"retryable\": false}"
+      },
+      {
+        "sample_id": "S3",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v2/S3.txt",
+        "raw_output": "{\"timestamp\": \"2026-10-14T10:22:03Z\", \"level\": \"FATAL\", \"service\": \"inventory-db-worker\", \"error_code\": \"DB_CONN_POOL_EXHAUSTED\", \"retryable\": true}"
+      },
+      {
+        "sample_id": "S4",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v2/S4.txt",
+        "raw_output": "{\"timestamp\": \"Oct 14 11:40:09\", \"level\": \"INFO\", \"service\": \"notification-mailer\", \"error_code\": null, \"retryable\": false}"
+      },
+      {
+        "sample_id": "S5",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v2/S5.txt",
+        "raw_output": "{\"timestamp\": null, \"level\": \"UNKNOWN\", \"service\": null, \"error_code\": null, \"retryable\": true}"
+      }
+    ],
+    "V3": [
+      {
+        "sample_id": "S1",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v3/S1.txt",
+        "raw_output": "{\"timestamp\": \"2026-10-14T08:12:45.321Z\", \"level\": \"ERROR\", \"service\": \"payment-service\", \"error_code\": \"ERR_GATEWAY_TIMEOUT\", \"retryable\": true}"
+      },
+      {
+        "sample_id": "S2",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v3/S2.txt",
+        "raw_output": "{\"timestamp\": \"2026-10-14 09:05:11+07:00\", \"level\": \"WARN\", \"service\": \"auth-api\", \"error_code\": \"E_AUTH_4012\", \"retryable\": false}"
+      },
+      {
+        "sample_id": "S3",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v3/S3.txt",
+        "raw_output": "{\"timestamp\": \"2026-10-14T10:22:03Z\", \"level\": \"FATAL\", \"service\": \"inventory-db-worker\", \"error_code\": \"DB_CONN_POOL_EXHAUSTED\", \"retryable\": true}"
+      },
+      {
+        "sample_id": "S4",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v3/S4.txt",
+        "raw_output": "{\"timestamp\": \"Oct 14 11:40:09\", \"level\": \"INFO\", \"service\": \"notification-mailer\", \"error_code\": null, \"retryable\": false}"
+      },
+      {
+        "sample_id": "S5",
+        "temperature_target": "default",
+        "raw_output_file": "outputs/v3/S5.txt",
+        "raw_output": "{\"timestamp\": null, \"level\": \"ERROR\", \"service\": null, \"error_code\": null, \"retryable\": true}"
+      }
+    ],
+    "V4": [
+      {
+        "sample_id": "S1",
+        "temperature_target": 0.0,
+        "raw_output_file": "outputs/v4/S1.txt",
+        "raw_output": "{\"timestamp\": \"2026-10-14T08:12:45.321Z\", \"level\": \"ERROR\", \"service\": \"payment-service\", \"error_code\": \"ERR_GATEWAY_TIMEOUT\", \"retryable\": true}"
+      },
+      {
+        "sample_id": "S2",
+        "temperature_target": 0.0,
+        "raw_output_file": "outputs/v4/S2.txt",
+        "raw_output": "{\"timestamp\": \"2026-10-14T09:05:11+07:00\", \"level\": \"WARN\", \"service\": \"auth-api\", \"error_code\": \"E_AUTH_4012\", \"retryable\": false}"
+      },
+      {
+        "sample_id": "S3",
+        "temperature_target": 0.0,
+        "raw_output_file": "outputs/v4/S3.txt",
+        "raw_output": "{\"timestamp\": \"2026-10-14T10:22:03Z\", \"level\": \"FATAL\", \"service\": \"inventory-db-worker\", \"error_code\": \"DB_CONN_POOL_EXHAUSTED\", \"retryable\": true}"
+      },
+      {
+        "sample_id": "S4",
+        "temperature_target": 0.0,
+        "raw_output_file": "outputs/v4/S4.txt",
+        "raw_output": "{\"timestamp\": \"Oct 14 11:40:09\", \"level\": \"INFO\", \"service\": \"notification-mailer\", \"error_code\": null, \"retryable\": false}"
+      },
+      {
+        "sample_id": "S5",
+        "temperature_target": 0.0,
+        "raw_output_file": "outputs/v4/S5.txt",
+        "raw_output": "{\"timestamp\": null, \"level\": \"UNKNOWN\", \"service\": null, \"error_code\": null, \"retryable\": false}"
+      }
+    ]
+  }
+}

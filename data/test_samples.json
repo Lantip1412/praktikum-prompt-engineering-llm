@@ -1,0 +1,80 @@
+{
+  "metadata": {
+    "case_study": "Kasus A - Konversi Log Server ke JSON Terstruktur",
+    "schema": {
+      "timestamp": "string (ISO-8601 jika tersedia, syslog asli jika tanpa tahun) | null",
+      "level": "DEBUG | INFO | WARN | ERROR | FATAL | UNKNOWN",
+      "service": "string | null",
+      "error_code": "string | null",
+      "retryable": "boolean"
+    },
+    "privacy_note": "Seluruh sampel log menggunakan data sintetis/dummy dan bebas dari PII maupun kredensial nyata."
+  },
+  "samples": [
+    {
+      "id": "S1",
+      "category": "normal",
+      "description": "Log error terstruktur standar dari payment-service akibat upstream timeout (retryable).",
+      "raw_log": "2026-10-14T08:12:45.321Z ERROR [payment-service] code=ERR_GATEWAY_TIMEOUT msg=\"Upstream payment processor did not respond within 5000ms\" tx_id=tx_dummy_001 attempt=1/3",
+      "expected": {
+        "timestamp": "2026-10-14T08:12:45.321Z",
+        "level": "ERROR",
+        "service": "payment-service",
+        "error_code": "ERR_GATEWAY_TIMEOUT",
+        "retryable": true
+      }
+    },
+    {
+      "id": "S2",
+      "category": "normal",
+      "description": "Log warning autentikasi gagal permanen dengan timestamp ISO-8601 berspasi.",
+      "raw_log": "2026-10-14 09:05:11+07:00 WARN auth-api: [E_AUTH_4012] Token signature verification failed for client_id=app_demo_web; request rejected permanently",
+      "expected": {
+        "timestamp": "2026-10-14T09:05:11+07:00",
+        "level": "WARN",
+        "service": "auth-api",
+        "error_code": "E_AUTH_4012",
+        "retryable": false
+      }
+    },
+    {
+      "id": "S3",
+      "category": "normal",
+      "description": "Log fatal connection pool exhausted dari inventory-db-worker dengan saran retry.",
+      "raw_log": "[2026-10-14T10:22:03Z] [FATAL] service=inventory-db-worker error=DB_CONN_POOL_EXHAUSTED detail=\"All 50 database connections busy; backoff and retry advised\"",
+      "expected": {
+        "timestamp": "2026-10-14T10:22:03Z",
+        "level": "FATAL",
+        "service": "inventory-db-worker",
+        "error_code": "DB_CONN_POOL_EXHAUSTED",
+        "retryable": true
+      }
+    },
+    {
+      "id": "S4",
+      "category": "edge_case",
+      "description": "Edge case 1: Format syslog tanpa tahun, tanpa level eksplisit, tanpa kode error, dan memuat nama host serta nama layanan.",
+      "raw_log": "Oct 14 11:40:09 worker-node-02 notification-mailer: Queue flush completed with 0 failures (no error reported)",
+      "expected": {
+        "timestamp": "Oct 14 11:40:09",
+        "level": "INFO",
+        "service": "notification-mailer",
+        "error_code": null,
+        "retryable": false
+      }
+    },
+    {
+      "id": "S5",
+      "category": "edge_case",
+      "description": "Edge case 2: Format pesan tidak standar, tanpa timestamp, level ambigu, layanan tidak disebutkan (hanya host), dan tanpa kode error terstruktur.",
+      "raw_log": "--- WARN? maybe critical --- [unknown-host] :: failed parsing payload near byte 42; service not specified; raw_err=\"unexpected EOF while reading stream\" (no timestamp)",
+      "expected": {
+        "timestamp": null,
+        "level": "UNKNOWN",
+        "service": null,
+        "error_code": null,
+        "retryable": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+Berikut adalah hasil konversi log server tersebut ke dalam format **JSON**, diikuti dengan penjelasan pemetaan setiap bagiannya secara runtut langkah demi langkah.
+
+### Hasil Konversi JSON
+
+```json
+{
+  "timestamp": "2026-10-14T09:05:11+07:00",
+  "level": "WARN",
+  "service": "auth-api",
+  "error_code": "E_AUTH_4012",
+  "client_id": "app_demo_web",
+  "message": "Token signature verification failed for client_id=app_demo_web; request rejected permanently",
+  "reason": "Token signature verification failed",
+  "action": "request rejected permanently"
+}
+```
+
+---
+
+### Penjelasan Pemetaan Langkah demi Langkah
+
+Log asli:
+`2026-10-14 09:05:11+07:00 WARN auth-api: [E_AUTH_4012] Token signature verification failed for client_id=app_demo_web; request rejected permanently`
+
+1. **Identifikasi Waktu (`timestamp`)**
+   - Bagian log: `2026-10-14 09:05:11+07:00`
+   - Dipetakan ke field `"timestamp": "2026-10-14T09:05:11+07:00"` menggunakan standar format **ISO 8601** (pemisah tanggal dan waktu menggunakan `T`) dengan tetap mempertahankan zona waktu `+07:00`.
+
+2. **Identifikasi Tingkat Keparahan Log (`level`)**
+   - Bagian log: `WARN`
+   - Dipetakan ke field `"level": "WARN"` yang menunjukkan log bertipe peringatan (*warning*).
+
+3. **Identifikasi Layanan Sumber (`service`)**
+   - Bagian log: `auth-api:`
+   - Tanda titik dua (`:`) di akhir bertindak sebagai pemisah, sehingga nama layanan dipetakan ke field `"service": "auth-api"`.
+
+4. **Identifikasi Kode Kesalahan (`error_code`)**
+   - Bagian log: `[E_AUTH_4012]`
+   - Tanda kurung siku (`[` dan `]`) dihilangkan agar bersih saat diindeks, lalu dipetakan ke field `"error_code": "E_AUTH_4012"`.
+
+5. **Ekstraksi Identitas Klien (`client_id`)**
+   - Bagian log: `client_id=app_demo_web`
+   - Pasangan kunci-nilai (*key-value*) ini diekstrak menjadi field tersendiri `"client_id": "app_demo_web"` agar mudah difilter atau dicari pada sistem pencatatan (*log management*).
+
+6. **Pemetaan Pesan Lengkap (`message`) serta Rincian Penyebab & Tindakan (`reason`, `action`)**
+   - Seluruh isi pesan disimpan utuh pada field `"message"` agar konteks asli tidak hilang.
+   - Pesan yang dipisahkan tanda titik koma (`;`) juga dipecah menjadi dua field terstruktur:
+     - `"reason": "Token signature verification failed"` (penyebab kegagalan).
+     - `"action": "request rejected permanently"` (tindakan sistem terhadap permintaan tersebut).

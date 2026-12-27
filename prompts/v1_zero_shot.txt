@@ -1,0 +1,2 @@
+Ubah log server berikut menjadi JSON:
+{log_input}

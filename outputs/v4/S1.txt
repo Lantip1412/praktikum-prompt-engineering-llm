@@ -1,0 +1,1 @@
+{"timestamp": "2026-10-14T08:12:45.321Z", "level": "ERROR", "service": "payment-service", "error_code": "ERR_GATEWAY_TIMEOUT", "retryable": true}

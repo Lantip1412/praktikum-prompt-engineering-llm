@@ -1,0 +1,47 @@
+Berikut adalah hasil konversi log server tersebut ke dalam format **JSON**, disertai penjelasan langkah demi langkah proses pemetaannya:
+
+### Hasil JSON
+
+```json
+{
+  "timestamp": "2026-10-14T08:12:45.321Z",
+  "level": "ERROR",
+  "service": "payment-service",
+  "code": "ERR_GATEWAY_TIMEOUT",
+  "msg": "Upstream payment processor did not respond within 5000ms",
+  "tx_id": "tx_dummy_001",
+  "attempt": "1/3"
+}
+```
+
+---
+
+### Penjelasan Runtut Langkah demi Langkah
+
+1. **Identifikasi Struktur Log Mentah**
+   Baris log terdiri dari dua bagian utama:
+   - **Bagian posisional (di awal baris):** `2026-10-14T08:12:45.321Z ERROR [payment-service]`
+   - **Bagian pasangan *key-value*:** `code=ERR_GATEWAY_TIMEOUT msg="Upstream payment processor did not respond within 5000ms" tx_id=tx_dummy_001 attempt=1/3`
+
+2. **Ekstraksi Bagian Posisional**
+   - `2026-10-14T08:12:45.321Z` → dipetakan ke kunci `"timestamp"` (format ISO-8601 UTC).
+   - `ERROR` → dipetakan ke kunci `"level"` (tingkat keparahan/severity log).
+   - `[payment-service]` → tanda kurung siku dihapus dan nilainya dipetakan ke kunci `"service"` (nama layanan sumber log).
+
+3. **Ekstraksi Bagian Pasangan *Key-Value***
+   - `code=ERR_GATEWAY_TIMEOUT` → dipetakan ke `"code": "ERR_GATEWAY_TIMEOUT"`.
+   - `msg="Upstream payment processor did not respond within 5000ms"` → nilai di dalam tanda kutip diambil dan dipetakan ke `"msg"` (dapat juga dinamai `"message"` bila skema log Anda menggunakannya).
+   - `tx_id=tx_dummy_001` → dipetakan ke `"tx_id": "tx_dummy_001"`.
+   - `attempt=1/3` → dipetakan ke `"attempt": "1/3"`.
+
+4. **Penyusunan & Validasi Format JSON**
+   Seluruh pasangan kunci dan nilai disusun ke dalam satu objek JSON (`{ ... }`) menggunakan tanda kutip ganda (`"`) sesuai standar JSON (RFC 8259) tanpa koma berlebih di akhir.
+
+5. **Catatan Opsional (Struktur Numerik untuk `attempt`)**
+   Jika sistem analisis/agregasi log (seperti ELK/OpenSearch atau Datadog) memerlukan nilai numerik untuk perhitungan *retry*, field `"attempt"` dapat dipecah menjadi objek terstruktur:
+   ```json
+   "attempt": {
+     "current": 1,
+     "max": 3
+   }
+   ```

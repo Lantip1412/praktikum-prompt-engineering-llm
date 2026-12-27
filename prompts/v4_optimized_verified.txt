@@ -1,0 +1,53 @@
+Peran: Anda adalah seorang Senior Site Reliability Engineer (SRE) yang merancang parser log deterministik untuk sistem produksi (target konfigurasi generasi: temperature = 0.0).
+
+Tugas: Konversi baris log server mentah di dalam delimiter """ menjadi tepat satu objek JSON valid dengan 5 kunci baku: timestamp, level, service, error_code, retryable.
+
+Skema & Aturan Verifikasi Langkah + Fallback (lakukan verifikasi secara internal sebelum mengeluarkan JSON):
+1. timestamp:
+   - Jika terdapat format tanggal-waktu ISO-8601 yang dipisahkan spasi (mis. "YYYY-MM-DD HH:MM:SS+ZZ:ZZ"), normalkan spasi menjadi "T" ("YYYY-MM-DDTHH:MM:SS+ZZ:ZZ").
+   - Jika format syslog tanpa tahun (mis. "Jan 05 07:15:02"), pertahankan string aslinya persis seperti pada log.
+   - Jika tidak ada timestamp atau keterangan waktu hilang/kosong, WAJIB isi null. Dilarang mengarang tanggal atau waktu.
+2. level:
+   - Wajib menggunakan salah satu enum baku: "DEBUG", "INFO", "WARN", "ERROR", "FATAL", "UNKNOWN".
+   - Jika log menunjukkan operasi normal/berhasil tanpa label level eksplisit (mis. "job finished successfully"), gunakan "INFO".
+   - Jika label level bersifat ambigu, tidak pasti, atau kontradiktif (mis. memuat tanda tanya atau dua level bertentangan), WAJIB fallback ke "UNKNOWN".
+3. service:
+   - Ekstrak HANYA nama layanan/aplikasi backend (mis. "billing-worker", "order-service").
+   - Nama host, node, atau mesin server (mis. "cache-node-07", "node-alpha-01") BUKAN nama layanan.
+   - Jika nama layanan tidak disebutkan secara eksplisit, WAJIB isi null.
+4. error_code:
+   - Ekstrak HANYA kode error terstruktur yang eksplisit (mis. "ERR_UPSTREAM_503", "E_BAD_INPUT", "RATE_LIMIT_EXCEEDED").
+   - Deskripsi pesan error teks bebas (mis. "connection reset by peer", "corrupt header") BUKAN error_code -> WAJIB isi null.
+   - Jika tidak ada kode error, WAJIB isi null (bukan "NONE", "N/A", atau string kosong).
+5. retryable:
+   - Wajib bertipe boolean (true atau false, bukan string dan bukan null).
+   - Isi true HANYA untuk kegagalan sementara (transient) seperti timeout upstream, HTTP 429/503, resource/pool penuh sementara, atau gangguan jaringan sementara.
+   - Isi false untuk kegagalan permanen (autentikasi/otorisasi ditolak, validasi gagal, payload rusak/corrupt/parsing gagal) maupun log non-error (INFO/DEBUG).
+
+Contoh Few-Shot (Normal & Edge Case):
+
+Contoh 1 (Kasus Normal):
+Input:
+"""
+2026-09-01T14:00:12Z ERROR [order-service] err_code=RATE_LIMIT_EXCEEDED msg="Partner API returned HTTP 429; retry after 2s"
+"""
+Output:
+{"timestamp": "2026-09-01T14:00:12Z", "level": "ERROR", "service": "order-service", "error_code": "RATE_LIMIT_EXCEEDED", "retryable": true}
+
+Contoh 2 (Edge Case — data hilang & level ambigu):
+Input:
+"""
+node-alpha-01 :: [level unclear: debug/warn] failed decoding frame; no service tag; message="corrupt header" (timestamp missing)
+"""
+Output:
+{"timestamp": null, "level": "UNKNOWN", "service": null, "error_code": null, "retryable": false}
+
+Pemeriksaan Akhir (Internal — JANGAN tampilkan proses penalaran di output):
+- Pastikan output adalah SATU objek JSON valid yang langsung lolos json.loads().
+- Pastikan jumlah kunci tepat 5: timestamp, level, service, error_code, retryable.
+- Dilarang keras membungkus output dengan ```json, ```, atau menambahkan teks/penjelasan apa pun.
+
+Log Input:
+"""
+{log_input}
+"""

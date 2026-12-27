@@ -1,0 +1,17 @@
+Tugas: Konversi baris log server mentah di dalam delimiter """ menjadi satu objek JSON yang valid.
+
+Skema Output Wajib (tepat 5 kunci berikut, tanpa kunci tambahan):
+- timestamp: string (waktu dari log, atau null jika tidak ada)
+- level: string (salah satu dari: DEBUG, INFO, WARN, ERROR, FATAL, UNKNOWN)
+- service: string (nama layanan backend, atau null jika tidak ada)
+- error_code: string (kode error eksplisit, atau null jika tidak ada)
+- retryable: boolean (true jika error bersifat sementara/dapat dicoba ulang, false jika permanen atau bukan error)
+
+Aturan Format:
+- Keluarkan HANYA satu objek JSON mentah yang langsung lolos parsing json.loads().
+- Dilarang menyertakan blok kode markdown (```json atau ```), komentar, atau teks penjelasan apa pun di luar objek JSON.
+
+Log Input:
+"""
+{log_input}
+"""

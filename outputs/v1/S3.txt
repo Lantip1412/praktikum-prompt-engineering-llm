@@ -1,0 +1,42 @@
+Berikut adalah hasil konversi log server tersebut ke dalam format JSON yang valid, disertai penjelasan langkah demi langkah proses pemetaannya:
+
+### Hasil Konversi JSON
+
+```json
+{
+  "timestamp": "2026-10-14T10:22:03Z",
+  "level": "FATAL",
+  "service": "inventory-db-worker",
+  "error": "DB_CONN_POOL_EXHAUSTED",
+  "detail": "All 50 database connections busy; backoff and retry advised"
+}
+```
+
+---
+
+### Penjelasan Runtut Langkah demi Langkah
+
+1. **Identifikasi Elemen Pertama — Waktu Kejadian (`timestamp`)**
+   - Bagian asli pada log: `[2026-10-14T10:22:03Z]`
+   - Tanda kurung siku (`[` dan `]`) dihapus, lalu nilainya disimpan sebagai string pada kunci `"timestamp"`. Format ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`) tetap dipertahankan agar mudah diolah oleh sistem *logging* maupun *parser* waktu.
+
+2. **Identifikasi Elemen Kedua — Tingkat Keparahan (`level`)**
+   - Bagian asli pada log: `[FATAL]`
+   - Tanda kurung siku dihapus, lalu nilai `FATAL` dipetakan ke kunci `"level"` untuk menunjukkan tingkat keparahan (*severity*) kejadian.
+
+3. **Identifikasi Elemen Ketiga — Nama Layanan (`service`)**
+   - Bagian asli pada log: `service=inventory-db-worker`
+   - Karena sudah berbentuk pasangan *key=value*, nama kunci `service` langsung dijadikan kunci `"service"` dan nilainya dijadikan string `"inventory-db-worker"`.
+
+4. **Identifikasi Elemen Keempat — Kode Kesalahan (`error`)**
+   - Bagian asli pada log: `error=DB_CONN_POOL_EXHAUSTED`
+   - Pasangan *key=value* ini dipetakan langsung menjadi `"error": "DB_CONN_POOL_EXHAUSTED"`.
+
+5. **Identifikasi Elemen Kelima — Keterangan Rinci (`detail`)**
+   - Bagian asli pada log: `detail="All 50 database connections busy; backoff and retry advised"`
+   - Kunci `detail` dipetakan menjadi `"detail"`, sedangkan teks di dalam tanda kutip tetap dipertahankan utuh sebagai nilai string JSON.
+
+6. **Validasi Struktur JSON**
+   - Seluruh pasangan kunci-nilai dibungkus dalam kurung kurawal `{ ... }`.
+   - Semua nama kunci dan nilai string menggunakan tanda kutip ganda (`"`).
+   - Setiap pasangan dipisahkan dengan tanda koma (`,`), tanpa tanda koma berlebih (*trailing comma*) di elemen terakhir agar sesuai standar RFC 8259.

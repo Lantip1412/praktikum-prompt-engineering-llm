@@ -1,0 +1,57 @@
+Berikut adalah hasil konversi log server tersebut ke dalam format **JSON** yang valid dan terstruktur, diikuti dengan penjelasan pemetaan setiap bagian secara runtut langkah demi langkah.
+
+### Hasil JSON
+
+```json
+{
+  "timestamp": null,
+  "level": null,
+  "level_raw": "WARN? maybe critical",
+  "possible_levels": [
+    "WARN",
+    "CRITICAL"
+  ],
+  "host": null,
+  "host_raw": "unknown-host",
+  "service": null,
+  "message": "failed parsing payload near byte 42",
+  "error": {
+    "raw_err": "unexpected EOF while reading stream",
+    "byte_offset": 42
+  },
+  "raw_log": "--- WARN? maybe critical --- [unknown-host] :: failed parsing payload near byte 42; service not specified; raw_err=\"unexpected EOF while reading stream\" (no timestamp)"
+}
+```
+
+---
+
+### Penjelasan Pemetaan Langkah demi Langkah
+
+1. **Identifikasi Stempel Waktu (`timestamp`)**
+   - Potongan log: `(no timestamp)`
+   - Pemetaan: Diubah menjadi `"timestamp": null` karena log secara eksplisit menyatakan tidak ada stempel waktu. Menggunakan `null` lebih aman daripada mengarang waktu atau mengisi string kosong agar kompatibel dengan sistem *log ingestion* (seperti ELK/OpenSearch atau Loki).
+
+2. **Identifikasi Tingkat Keparahan (`level`, `level_raw`, `possible_levels`)**
+   - Potongan log: `--- WARN? maybe critical ---`
+   - Pemetaan: Karena tingkat keparahan bersifat ambigu (antara `WARN` atau `CRITICAL`), nilai pasti `"level"` diisi `null` agar tidak menimbulkan klasifikasi keliru. Teks aslinya tetap dipertahankan pada `"level_raw": "WARN? maybe critical"` dan kandidat tingkat keparahannya dipetakan ke array `"possible_levels": ["WARN", "CRITICAL"]`.
+
+3. **Identifikasi Host (`host`, `host_raw`)**
+   - Potongan log: `[unknown-host]`
+   - Pemetaan: Nilai `"host"` diisi `null` karena identitas host tidak diketahui, sementara nilai literal aslinya disimpan di `"host_raw": "unknown-host"` sebagai jejak audit.
+
+4. **Identifikasi Layanan (`service`)**
+   - Potongan log: `service not specified`
+   - Pemetaan: Diubah menjadi `"service": null` karena nama layanan tidak dicantumkan dalam log.
+
+5. **Identifikasi Pesan Utama (`message`)**
+   - Potongan log: `failed parsing payload near byte 42`
+   - Pemetaan: Disimpan pada `"message"` sebagai ringkasan kejadian utama.
+
+6. **Ekstraksi Detail Error (`error`)**
+   - Potongan log: `raw_err="unexpected EOF while reading stream"` dan `near byte 42`
+   - Pemetaan: Dikelompokkan dalam objek `"error"` yang berisi:
+     - `"raw_err"`: `"unexpected EOF while reading stream"` (pesan galat mentah).
+     - `"byte_offset"`: `42` (bertipe numerik/integer agar mudah dianalisis atau difilter).
+
+7. **Penyimpanan Log Asli (`raw_log`)**
+   - Seluruh baris log mentah disimpan kembali pada field `"raw_log"` (dengan *escaping* `\"` pada tanda kutip ganda di dalamnya) agar tidak ada konteks asli yang hilang saat proses *parsing* atau investigasi lanjutan.

@@ -1,0 +1,48 @@
+Berikut adalah hasil konversi log server tersebut ke dalam format **JSON**, disertai penjelasan langkah demi langkah mengenai pemetaan setiap bagiannya.
+
+### 1. Hasil Konversi JSON
+
+```json
+{
+  "timestamp": "Oct 14 11:40:09",
+  "host": "worker-node-02",
+  "service": "notification-mailer",
+  "level": "INFO",
+  "event": "queue_flush",
+  "status": "completed",
+  "failures": 0,
+  "error": null,
+  "message": "Queue flush completed with 0 failures (no error reported)"
+}
+```
+
+---
+
+### 2. Penjelasan Langkah demi Langkah Pemetaan Log
+
+Log sumber menggunakan format standar *syslog*:
+`Oct 14 11:40:09 worker-node-02 notification-mailer: Queue flush completed with 0 failures (no error reported)`
+
+Berikut rincian pemecahan dan pemetaannya secara berurutan:
+
+1. **Identifikasi Waktu (`timestamp`)**
+   - Bagian `Oct 14 11:40:09` merupakan penanda waktu (*timestamp*) dalam format syslog (bulan, tanggal, dan jam:menit:detik).
+   - Nilainya dipertahankan apa adanya sebagai string `"Oct 14 11:40:09"` tanpa menambahkan tahun agar tidak mengasumsikan data yang tidak tercantum pada log asli.
+
+2. **Identifikasi Nama Host/Server (`host`)**
+   - Bagian `worker-node-02` adalah nama host atau node server yang menghasilkan log.
+   - Dipetakan ke field `"host": "worker-node-02"`.
+
+3. **Identifikasi Layanan/Proses (`service`)**
+   - Bagian `notification-mailer:` (sebelum tanda titik dua) menunjukkan nama layanan atau proses sumber log.
+   - Dipetakan ke field `"service": "notification-mailer"`.
+
+4. **Identifikasi Pesan Utuh (`message`)**
+   - Seluruh teks setelah tanda titik dua, yaitu `Queue flush completed with 0 failures (no error reported)`, disimpan utuh pada field `"message"` agar konteks asli log tetap terjaga.
+
+5. **Ekstraksi Informasi Terstruktur dari Pesan**
+   - **Level Log (`level`)**: Meskipun teks mengandung kata *"failures"* dan *"error"*, maknanya menyatakan `0 failures` dan `no error reported` (proses berhasil tanpa kesalahan), sehingga level log diklasifikasikan sebagai `"INFO"`.
+   - **Jenis Aktivitas (`event`)**: Frasa `Queue flush` diekstrak menjadi `"queue_flush"`.
+   - **Status Proses (`status`)**: Kata `completed` dipetakan menjadi `"completed"`.
+   - **Jumlah Kegagalan (`failures`)**: Frasa `0 failures` dikonversi menjadi tipe data angka (*integer*) `0` agar mudah diagregasi atau difilter.
+   - **Informasi Error (`error`)**: Keterangan `(no error reported)` direpresentasikan sebagai `null` untuk menandakan tidak ada error yang terjadi.

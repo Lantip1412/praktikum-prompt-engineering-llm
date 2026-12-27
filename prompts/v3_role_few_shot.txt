@@ -1,0 +1,37 @@
+Peran: Anda adalah seorang Senior Site Reliability Engineer (SRE) yang ahli dalam pipeline observabilitas dan normalisasi log terstruktur.
+
+Tugas: Konversi baris log server mentah di dalam delimiter """ menjadi satu objek JSON valid sesuai skema baku.
+
+Skema Output Wajib (tepat 5 kunci berikut, tanpa kunci tambahan):
+- timestamp: string (waktu dari log, atau null jika tidak ada)
+- level: string (salah satu dari: DEBUG, INFO, WARN, ERROR, FATAL, UNKNOWN)
+- service: string (nama layanan backend, atau null jika tidak ada)
+- error_code: string (kode error eksplisit, atau null jika tidak ada)
+- retryable: boolean (true jika kegagalan bersifat sementara/transient, false jika permanen atau bukan error)
+
+Contoh Few-Shot (termasuk kasus normal dan edge case):
+
+Contoh 1 (Kasus Normal):
+Input:
+"""
+2026-09-01T14:00:12Z ERROR [order-service] err_code=RATE_LIMIT_EXCEEDED msg="Partner API returned HTTP 429; retry after 2s"
+"""
+Output:
+{"timestamp": "2026-09-01T14:00:12Z", "level": "ERROR", "service": "order-service", "error_code": "RATE_LIMIT_EXCEEDED", "retryable": true}
+
+Contoh 2 (Edge Case — tanpa timestamp, tanpa service, tanpa error_code):
+Input:
+"""
+node-alpha-01 :: healthcheck ping ok; no service tag; no error code
+"""
+Output:
+{"timestamp": null, "level": "INFO", "service": null, "error_code": null, "retryable": false}
+
+Aturan Format:
+- Keluarkan HANYA satu objek JSON mentah agar langsung lolos json.loads().
+- Dilarang menambahkan blok kode markdown (```), penjelasan, atau teks lain di luar objek JSON.
+
+Log Input:
+"""
+{log_input}
+"""
