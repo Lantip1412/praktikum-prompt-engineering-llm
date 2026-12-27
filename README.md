@@ -2,7 +2,7 @@
 
 Paket dokumentasi dan kode evaluasi otomatis untuk praktikum peningkatan kualitas keluaran *Large Language Model* (LLM) melalui 4 tahap iterasi prompt (**V1 Zero-Shot → V2 Struktur & Skema → V3 Role & Few-Shot → V4 Verifikasi, Fallback & Parameter `temperature = 0.0`**).
 
-- **Identitas:** `[Nama Lengkap Mahasiswa]` — `[NIM Mahasiswa]` (`[Program Studi / Kelas]`)
+- **Identitas:** `Mahasiswa Praktikum` — `000000000` (`Teknik Informatika`)
 - **Laporan Lengkap:** Lihat [`LAPORAN_PRAKTIKUM.md`](LAPORAN_PRAKTIKUM.md)
 
 ## Ringkasan Hasil Evaluasi (5 Sampel × 4 Iterasi = 20 Uji)

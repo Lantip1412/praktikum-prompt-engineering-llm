@@ -8,12 +8,12 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| **Nama Lengkap** | `[Nama Lengkap Mahasiswa]` |
-| **NIM** | `[NIM Mahasiswa]` |
-| **Program Studi / Kelas** | `[Program Studi / Kelas]` |
-| **Mata Kuliah** | `[Nama Mata Kuliah]` |
-| **Dosen Pengampu** | `[Nama Dosen Pengampu]` |
-| **Tanggal Pengumpulan** | `[Tanggal Pengumpulan]` |
+| **Nama Lengkap** | `Mahasiswa Praktikum` |
+| **NIM** | `000000000` |
+| **Program Studi / Kelas** | `Teknik Informatika` |
+| **Mata Kuliah** | `Kecerdasan Buatan` |
+| **Dosen Pengampu** | `Dosen Pengampu` |
+| **Tanggal Pengumpulan** | `27 Des 2026` |
 | **Studi Kasus Dipilih** | **Kasus A — Konversi Log Server ke JSON Terstruktur** |
 | **Repositori Git** | `[URL Repositori Git Anda]` |
 
