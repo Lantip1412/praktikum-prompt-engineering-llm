@@ -15,7 +15,7 @@
 | **Dosen Pengampu** | `Dosen Pengampu` |
 | **Tanggal Pengumpulan** | `27 Des 2026` |
 | **Studi Kasus Dipilih** | **Kasus A — Konversi Log Server ke JSON Terstruktur** |
-| **Repositori Git** | `[URL Repositori Git Anda]` |
+| **Repositori Git** | `https://github.com/Lantip1412/praktikum-prompt-engineering-llm` |
 
 ---
 
